@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maritime Prompt Library — Bulk Carrier Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1b2d40;
+    --steel: #2e4057;
+    --accent: #00b4d8;
+    --accent2: #0077b6;
+    --gold: #f4a261;
+    --text: #e8edf2;
+    --muted: #8a9bb0;
+    --card: #162232;
+    --card2: #1e2f44;
+    --border: rgba(0,180,216,0.15);
+    --radius: 10px;
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a131e 0%, #162232 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.2rem;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--accent2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .header-title h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+
+  .header-title p {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .stat-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .stat-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.25);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    position: relative;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 16px 10px 40px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* CATEGORY TABS */
+  .tabs-wrap {
+    max-width: 1100px;
+    margin: 1.5rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab:hover { color: var(--text); border-color: rgba(0,180,216,0.4); }
+
+  .tab.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: white;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .prompts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+  }
+
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: default;
+  }
+
+  .prompt-card:hover {
+    border-color: rgba(0,180,216,0.35);
+    background: var(--card2);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(0,119,182,0.2);
+    border: 1px solid rgba(0,119,182,0.3);
+    color: #7ec8e3;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .prompt-text {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+    background: rgba(0,0,0,0.2);
+    border-radius: 6px;
+    padding: 10px 12px;
+    border-left: 2px solid var(--accent2);
+    flex: 1;
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(0,180,216,0.08);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    align-self: flex-start;
+  }
+
+  .copy-btn:hover { background: rgba(0,180,216,0.18); border-color: var(--accent); }
+  .copy-btn.copied { color: #4ade80; border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.08); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* COUNT */
+  .results-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* CATEGORY SECTION */
+  .cat-section { margin-bottom: 2rem; }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cat-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cat-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .cat-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  @media (max-width: 600px) {
+    header, main { padding-left: 1rem; padding-right: 1rem; }
+    .tabs-wrap { padding: 0 1rem; }
+    .prompts-grid { grid-template-columns: 1fr; }
+    .header-title h1 { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 18h18v2H3v-2zm0-5h18v2H3v-2zm14-5H7V6h10v2zM2 8l5-5 5 5H2zm15 0l5-5 5 5h-10z" opacity="0.4"/>
+          <path d="M12 2L4 10h4v8h8v-8h4L12 2z"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <h1>MARITIME PROMPT LIBRARY</h1>
+        <p>Bulk Carrier Master — AI Prompt Reference</p>
+      </div>
+    </div>
+    <div class="stat-pills">
+      <span class="stat-pill">39 Prompts</span>
+      <span class="stat-pill">9 Categories</span>
+      <span class="stat-pill">PSC · Class · Cargo · Dry Dock · RightShip</span>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search prompts... (e.g. PSC, hatch, RISQ, cargo hold)" />
+    </div>
+  </div>
+</header>
+
+<div class="tabs-wrap" id="tabsWrap"></div>
+
+<main>
+  <div id="resultsCount" class="results-count"></div>
+  <div id="content"></div>
+</main>
+
+<script>
+const ALL = "All";
+
+const data = [
+  {
+    cat: "PSC & Inspections",
+    color: "#0077b6",
+    prompts: [
+      { title: "PSC Deficiency Response", badge: "Urgent", text: "I am Master of a bulk carrier. PSC inspector issued deficiency code [CODE] for [ITEM]. Draft a professional response letter explaining corrective action taken and preventive measures." },
+      { title: "Pre-PSC Inspection Checklist", badge: "Preparation", text: "Generate a pre-PSC inspection preparation checklist for a [Panamax / Handymax] bulk carrier covering Paris MOU / Tokyo MOU requirements. Focus on high-detention risk items." },
+      { title: "PSC Inspection Brief for Crew", badge: "Briefing", text: "Draft a crew briefing memo before a PSC inspection. Include behavior tips, document readiness, and key areas likely to be inspected on a bulk carrier." },
+      { title: "Detention Appeal Letter", badge: "Legal", text: "Draft a formal appeal letter to port state control authority regarding vessel detention for [deficiency]. Include timeline, corrective actions, and evidence of compliance." }
+    ]
+  },
+  {
+    cat: "Class & Surveys",
+    color: "#1a7a4a",
+    prompts: [
+      { title: "Class Survey Readiness", badge: "Dry Dock", text: "Prepare a Class survey readiness punch list for a bulk carrier [Handymax] entering dry dock. Cover hull, machinery, cargo holds, hatch covers, anchoring equipment, and life-saving appliances." },
+      { title: "Surveyor Sign-Off Follow-Up", badge: "Post-Survey", text: "Draft a formal follow-up email to the Class surveyor requesting sign-off confirmation on [item] after rectification works completed. Include vessel name, IMO number, and date." },
+      { title: "Thickness Measurement Memo", badge: "ESP", text: "Draft an internal memo to Chief Officer regarding preparation for thickness measurement survey under ESP (Enhanced Survey Programme) for a bulk carrier. List areas to be cleaned and made accessible." },
+      { title: "Hatch Cover Tightness Test", badge: "Technical", text: "Explain the procedure for hatch cover tightness testing (ultrasonic and hose test) on a bulk carrier for Class surveyor. Include acceptance criteria and documentation required." }
+    ]
+  },
+  {
+    cat: "Cargo Operations",
+    color: "#c77a00",
+    prompts: [
+      { title: "Cargo Stowage Plan Review", badge: "Loading", text: "Review the following stowage plan for a Panamax bulk carrier loading [cargo type]. Check for stability compliance, stress limits, and IMSBC Code requirements: [paste plan details]." },
+      { title: "Hold Cleaning Instruction", badge: "Pre-Loading", text: "Generate detailed cargo hold cleaning instructions for a bulk carrier switching from [previous cargo] to [new cargo]. Include washing, drying, and inspection checklist." },
+      { title: "Draft Survey Calculation", badge: "Survey", text: "Explain step-by-step how to conduct and verify a draft survey for a bulk carrier. Include corrections for FWA, dock water allowance, and deductible weights." },
+      { title: "NOR and Laytime Notice", badge: "Port", text: "Draft a Notice of Readiness (NOR) for a bulk carrier arriving at [port] to load [cargo]. Include all standard clauses. Vessel: [name], voyage: [details]." }
+    ]
+  },
+  {
+    cat: "Emails & Reports",
+    color: "#7a2d8c",
+    prompts: [
+      { title: "Non-Conformity Report", badge: "SMS", text: "Draft a non-conformity report under ISM Code for the following observation on board a bulk carrier: [describe incident/finding]. Include root cause, corrective and preventive action." },
+      { title: "Near-Miss Report", badge: "Safety", text: "Write a near-miss report for the following event on a bulk carrier: [describe event]. Follow ISM Code format with immediate cause, root cause, and lessons learned." },
+      { title: "Owner/Manager Voyage Report", badge: "Report", text: "Draft a professional voyage report to ship owner/manager for a bulk carrier completing a voyage from [port A] to [port B]. Include cargo details, weather, fuel consumption, and any incidents." },
+      { title: "Crew Complaint Response", badge: "HR", text: "Draft a formal Master's response to a crew member complaint regarding [issue] on board. Maintain professional tone, reference MLC 2006 where applicable." }
+    ]
+  },
+  {
+    cat: "Dry Dock",
+    color: "#b52020",
+    prompts: [
+      { title: "Dry Dock Job List", badge: "Planning", text: "Generate a comprehensive dry dock job list for a [Handymax] bulk carrier for a scheduled special survey dry dock. Include hull, machinery, cargo holds, deck equipment, and regulatory items." },
+      { title: "Tail Shaft Repair Scope", badge: "Technical", text: "List the complete scope of work for tail shaft withdrawal and inspection during dry dock of a bulk carrier. Include Class requirements, measurements, and acceptance criteria." },
+      { title: "Dry Dock Completion Report", badge: "Closeout", text: "Draft a dry dock completion report to ship management confirming all planned jobs are completed, outstanding items list, and vessel ready for service." }
+    ]
+  },
+  {
+    cat: "Regulatory",
+    color: "#0a5a8a",
+    prompts: [
+      { title: "IMSBC Code Query", badge: "Cargo", text: "Under IMSBC Code, what are the requirements for carrying [cargo name] on a bulk carrier? Include schedule, group classification, moisture limits, and special precautions." },
+      { title: "MARPOL Compliance Check", badge: "Environment", text: "Generate a MARPOL compliance checklist for a bulk carrier arriving at [port]. Cover Annexes I, II, IV, V, and VI including BDN verification, ORB entries, and garbage record book." },
+      { title: "ISM Audit Preparation", badge: "ISM", text: "Prepare an internal ISM audit preparation checklist for a bulk carrier. Cover SMS documentation, drill records, maintenance logs, non-conformities, and emergency procedures." }
+    ]
+  },
+  {
+    cat: "RightShip — Pre-Inspection",
+    color: "#0d6e75",
+    prompts: [
+      { title: "RightShip Inspection Preparation", badge: "Readiness", text: "Generate a comprehensive RightShip inspection preparation checklist for a [Handymax/Panamax] bulk carrier based on RISQ 3.1 questionnaire. Cover bridge, engine room, deck, cargo holds, safety equipment, and crew documentation." },
+      { title: "Crew Briefing Before RightShip", badge: "Briefing", text: "Draft a Master's crew briefing memo before a RightShip inspection on a bulk carrier. Include expected inspector focus areas, crew behavior guidance, document readiness, and key RISQ 3.1 sections." },
+      { title: "Critical Findings Pre-Check", badge: "Risk", text: "List the most common critical and major findings in RightShip RISQ 3.1 inspections on bulk carriers. For each finding, state the likely cause and how to prevent it before inspection." },
+      { title: "Self-Assessment Against RISQ 3.1", badge: "Audit", text: "Act as a RightShip inspector. Conduct a self-assessment walkthrough of a bulk carrier against RISQ 3.1 key sections: bridge procedures, safety management, cargo hold condition, and machinery. List likely observations." }
+    ]
+  },
+  {
+    cat: "RightShip — RISQ Questionnaire",
+    color: "#0d6e75",
+    prompts: [
+      { title: "RISQ 3.1 Bridge Section", badge: "Bridge", text: "Explain what a RightShip inspector checks under the bridge and navigation section of RISQ 3.1 on a bulk carrier. Include ECDIS, passage planning, watch keeping, and pilot card requirements." },
+      { title: "RISQ 3.1 Cargo Hold Condition", badge: "Cargo", text: "What does a RightShip inspector look for in cargo holds and hatch covers during a RISQ 3.1 inspection on a bulk carrier? Include structural condition, cleanliness, ventilation, and closing appliances." },
+      { title: "RISQ 3.1 Safety Management", badge: "SMS", text: "List the safety management system (SMS) items most scrutinized by RightShip inspectors under RISQ 3.1. Include drill records, non-conformities, near-miss reports, and Master review records." },
+      { title: "RISQ 3.1 Engine Room", badge: "Machinery", text: "What are the key engine room checks in a RightShip RISQ 3.1 inspection on a bulk carrier? Include planned maintenance system, oil record book, bilge management, and machinery condition." }
+    ]
+  },
+  {
+    cat: "RightShip — Post-Inspection & GHG",
+    color: "#0d6e75",
+    prompts: [
+      { title: "Observation Response Letter", badge: "Closeout", text: "Draft a formal response to RightShip inspection observations for a bulk carrier. Observation: [describe finding]. Include root cause analysis, corrective action taken, and preventive measures with target completion date." },
+      { title: "CAP Improvement Action Plan", badge: "Rating", text: "Our bulk carrier received a RightShip CAP rating of [2/3/4]. Draft an action plan to improve the vessel's rating. Focus on high-weight RISQ areas and measurable corrective steps." },
+      { title: "Disputed Finding Rebuttal", badge: "Dispute", text: "Draft a formal rebuttal letter to RightShip disputing an inspector's finding on [item] during inspection of bulk carrier [vessel name]. Include factual evidence, relevant regulation reference, and request for review." },
+      { title: "GHG Rating & CII Explanation", badge: "GHG", text: "Explain the RightShip GHG rating system for bulk carriers. How is the rating calculated, what is the link to CII, and what steps can a Master take operationally to improve the vessel's GHG score?" },
+      { title: "CII Improvement Measures", badge: "CII", text: "List practical measures a bulk carrier Master can implement to improve the vessel's CII rating from [D] to [C] during the current calendar year. Cover operational, navigational, and maintenance actions." },
+      { title: "Crew Certification Check", badge: "STCW", text: "Generate a crew certification readiness checklist for a RightShip inspection on a bulk carrier. Cover STCW certificates, medical fitness, flag state endorsements, and watch schedule compliance." }
+    ]
+  }
+];
+
+let activeTab = ALL;
+let searchQuery = "";
+
+function getAllCategories() {
+  return [ALL, ...data.map(d => d.cat)];
+}
+
+function getFiltered() {
+  let result = data;
+  if (activeTab !== ALL) result = result.filter(d => d.cat === activeTab);
+  if (searchQuery.trim()) {
+    const q = searchQuery.toLowerCase();
+    result = result.map(d => ({
+      ...d,
+      prompts: d.prompts.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.text.toLowerCase().includes(q) ||
+        p.badge.toLowerCase().includes(q) ||
+        d.cat.toLowerCase().includes(q)
+      )
+    })).filter(d => d.prompts.length > 0);
+  }
+  return result;
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('tabsWrap');
+  wrap.innerHTML = '';
+  getAllCategories().forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (cat === activeTab ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => { activeTab = cat; renderTabs(); renderContent(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function copyPrompt(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function renderContent() {
+  const filtered = getFiltered();
+  const content = document.getElementById('content');
+  const countEl = document.getElementById('resultsCount');
+
+  const totalPrompts = filtered.reduce((s, d) => s + d.prompts.length, 0);
+  countEl.textContent = totalPrompts === 0 ? '' : `${totalPrompts} prompt${totalPrompts !== 1 ? 's' : ''} found`;
+
+  if (totalPrompts === 0) {
+    content.innerHTML = '<div class="empty">No prompts found. Try a different search term.</div>';
+    return;
+  }
+
+  content.innerHTML = '';
+  filtered.forEach(section => {
+    const sec = document.createElement('div');
+    sec.className = 'cat-section';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'cat-header';
+    hdr.innerHTML = `
+      <div class="cat-dot" style="background:${section.color}"></div>
+      <span class="cat-name">${section.cat}</span>
+      <span class="cat-count">${section.prompts.length} prompt${section.prompts.length !== 1 ? 's' : ''}</span>
+    `;
+    sec.appendChild(hdr);
+
+    const grid = document.createElement('div');
+    grid.className = 'prompts-grid';
+
+    section.prompts.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'prompt-card';
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-title">${p.title}</span>
+          <span class="badge">${p.badge}</span>
+        </div>
+        <div class="prompt-text">${p.text}</div>
+        <button class="copy-btn">Copy prompt</button>
+      `;
+      card.querySelector('.copy-btn').onclick = function() { copyPrompt(p.text, this); };
+      grid.appendChild(card);
+    });
+
+    sec.appendChild(grid);
+    content.appendChild(sec);
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderContent();
+});
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
